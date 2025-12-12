@@ -7,6 +7,7 @@ import java.util.List;
 public class GeoCodingResponse {
     private List<Result> results;
 
+    @Data
     public static class Result {
         private String name;
         private double latitude;
