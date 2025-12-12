@@ -1,12 +1,16 @@
 package com.example.service;
 
+import com.example.config.WeatherCode;
 import com.example.dto.GeoCodingResponse;
 import com.example.dto.WeatherInfo;
 import com.example.dto.WeatherInfoResponse;
+
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
+
+import java.util.Map;
 
 @Service
 @Transactional
@@ -14,6 +18,7 @@ import org.springframework.web.client.RestTemplate;
 public class WeatherService {
 
     private final RestTemplate restTemplate;
+    private final WeatherCode weatherCode;
 
     public WeatherInfo getWeatherInfo(String city) {
         // 1. 위도, 경도 조회
@@ -22,7 +27,21 @@ public class WeatherService {
         // 2. 날씨 정보 조회
         double latitude = location.getResults().get(0).getLatitude();
         double longitude = location.getResults().get(0).getLongitude();
-        getWeatherInfo(latitude, longitude);
+        WeatherInfoResponse weatherInfoResponse = getWeatherInfo(latitude, longitude);
+
+        // 3. 한 줄 요약
+        String summary = getSummary(city, weatherInfoResponse);
+    }
+
+    private String getSummary(String city, WeatherInfoResponse weatherInfoResponse) {
+        String description = weatherCode.getDescription(weatherInfoResponse.getCurrent().getWeatherCode());
+
+        return String.format(
+                "The temperature of %s is %.1f, apparent temperature is %.1f, and the weather is %s",
+                city,
+                weatherInfoResponse.getCurrent().getTemperature(),
+                weatherInfoResponse.getCurrent().getApparentTemperature(),
+                description);
     }
 
     private GeoCodingResponse getLocation(String city) {

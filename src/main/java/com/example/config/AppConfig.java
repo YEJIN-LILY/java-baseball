@@ -10,4 +10,9 @@ public class AppConfig {
     public RestTemplate restTemplate() {
         return new RestTemplate();
     }
+
+    @Bean
+    public WeatherCode weatherCode() {
+        return new WeatherCode();
+    }
 }
