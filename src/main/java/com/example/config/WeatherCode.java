@@ -13,7 +13,8 @@ public class WeatherCode {
     public WeatherCode() {
         try {
             ObjectMapper mapper = new ObjectMapper();
-            InputStream is = getClass().getResourceAsStream("/weathercode.json");
+            InputStream is = getClass().getClassLoader()
+                    .getResourceAsStream("description.json");
             this.weatherMap = mapper.readValue(is, new TypeReference<>() {
             });
         } catch (Exception e) {

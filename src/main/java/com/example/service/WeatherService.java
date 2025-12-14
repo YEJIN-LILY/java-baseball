@@ -10,7 +10,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 
-import java.util.Map;
 
 @Service
 @Transactional
@@ -21,6 +20,8 @@ public class WeatherService {
     private final WeatherCode weatherCode;
 
     public WeatherInfo getWeatherInfo(String city) {
+        WeatherInfo weatherInfo = new WeatherInfo();
+
         // 1. 위도, 경도 조회
         GeoCodingResponse location = getLocation(city);
 
@@ -31,6 +32,15 @@ public class WeatherService {
 
         // 3. 한 줄 요약
         String summary = getSummary(city, weatherInfoResponse);
+
+        // 4. 리턴
+        weatherInfo.setTemperature(weatherInfoResponse.getCurrent().getTemperature2m());
+        weatherInfo.setApparentTemperature(weatherInfoResponse.getCurrent().getApparentTemperature());
+        weatherInfo.setWeatherCode(weatherCode.getDescription(weatherInfoResponse.getCurrent().getWeatherCode()));
+        weatherInfo.setRelativeHumidity(weatherInfoResponse.getCurrent().getRelativeHumidity2m());
+        weatherInfo.setSummary(summary);
+
+        return weatherInfo;
     }
 
     private String getSummary(String city, WeatherInfoResponse weatherInfoResponse) {
@@ -39,7 +49,7 @@ public class WeatherService {
         return String.format(
                 "The temperature of %s is %.1f, apparent temperature is %.1f, and the weather is %s",
                 city,
-                weatherInfoResponse.getCurrent().getTemperature(),
+                weatherInfoResponse.getCurrent().getTemperature2m(),
                 weatherInfoResponse.getCurrent().getApparentTemperature(),
                 description);
     }

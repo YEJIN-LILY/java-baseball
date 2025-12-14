@@ -6,6 +6,7 @@ import lombok.Data;
 public class WeatherInfo {
     private Double temperature;
     private Double apparentTemperature;
-    private Integer weatherCode;
+    private String weatherCode;
     private Double relativeHumidity;
+    private String summary;
 }
